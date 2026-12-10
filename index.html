@@ -115,7 +115,21 @@
   a.bubble:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
   .bubble.locked { color: #8a90a8; border-color: #c3c7d9; box-shadow: none; background: #f6f6fa; cursor: default; }
   .bubble.locked::before { background: #dfe1ec; border-color: #c3c7d9; }
-  .bubble small { font-weight: 400; font-size: .8rem; }
+  .note { font-weight: 400; font-size: .8rem; color: var(--muted); }
+  button.bubble { font: inherit; font-weight: 700; font-size: .98rem; cursor: pointer; }
+  button.bubble:hover { background: var(--paper); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+  button.bubble:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  dialog {
+    border: 3px solid var(--ink); border-radius: 20px; box-shadow: 8px 8px 0 var(--ink);
+    padding: 24px; width: min(92vw, 400px); color: var(--ink); font: inherit;
+  }
+  dialog::backdrop { background: rgba(28,35,64,.55); }
+  dialog h2 { margin: 0 0 12px; font-size: 1.4rem; }
+  dialog form { margin: 0; }
+  dialog input { width: 100%; flex: none; margin-bottom: 4px; }
+  dialog .row { margin-top: 6px; }
+  #wordMsg { min-height: 1.5em; margin: 6px 0; font-weight: 700; color: #c22a1c; }
+  button.plain { background: #fff; box-shadow: none; font-weight: 400; }
   @media (max-width: 620px) {
     main { grid-template-columns: 1fr; padding: 22px 18px; text-align: center; }
     .avatar { grid-row: auto; max-width: 190px; margin: 0 auto; }
@@ -156,17 +170,35 @@
     <h2>Pixie Math project archive</h2>
     <p>Lessons and labs from Ms. Strigina's class.</p>
 
-    <h3>Past projects</h3>
+    <h3>Coming this learning period</h3>
     <ul class="bubbles">
-      <li><a class="bubble" style="--dot:#e05a10" href="/pumpkin-domain/">Pumpkin Domain</a></li>
-      <li><a class="bubble" style="--dot:#0d6efd" href="/dj-math-lab/">DJ Math Lab</a></li>
-      <li><a class="bubble" style="--dot:#ffae3d" href="/drone-trig-lab/">Drone Trig Lab</a></li>
+      <li><a class="bubble" style="--dot:#0d6efd" href="/coming-up/">What you will learn in LP3</a></li>
     </ul>
 
-    <h3>Learning Period 3 <small id="lp3note" style="font-weight:400;color:#5d6685">(opens after January 8)</small></h3>
+    <h3>Past projects <small class="note">(class word needed)</small></h3>
+    <ul class="bubbles">
+      <li><button type="button" class="bubble" style="--dot:#e05a10" data-open="pumpkin-domain">Pumpkin Domain</button></li>
+      <li><button type="button" class="bubble" style="--dot:#0d6efd" data-open="dj-math-lab">DJ Math Lab</button></li>
+      <li><button type="button" class="bubble" style="--dot:#ffae3d" data-open="drone-trig-lab">Drone Trig Lab</button></li>
+    </ul>
+
+    <h3>Learning Period 3 <small class="note" id="lp3note">(opens after January 8)</small></h3>
     <ul class="bubbles" id="lp3"></ul>
   </section>
 </main>
+
+<dialog id="wordBox">
+  <form method="dialog" id="wordForm" autocomplete="off">
+    <h2 id="wordTitle">Past project</h2>
+    <label for="word">Type the class word to open it</label>
+    <input id="word" type="text" maxlength="30" autocapitalize="characters" spellcheck="false" placeholder="class word">
+    <p id="wordMsg" role="status" aria-live="polite"></p>
+    <div class="row">
+      <button type="submit" id="wordGo">Open</button>
+      <button type="button" id="wordCancel" class="plain">Cancel</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 (function () {
@@ -203,26 +235,61 @@
       });
   });
 
-  // LP3 lessons show as locked bubbles until LP3 is over (after Jan 8, 2027, Pacific time),
-  // then they turn into working buttons on their own.
+  // Past projects are tied to class spreadsheets, so they ask for the class word first.
+  // The word is NOT in this page. Cloudflare checks it at /open/<word>/<project>.
+  var box = document.getElementById('wordBox');
+  var wordForm = document.getElementById('wordForm');
+  var word = document.getElementById('word');
+  var wordMsg = document.getElementById('wordMsg');
+  var wordGo = document.getElementById('wordGo');
+  var target = '';
+
+  function askWord(slug, title) {
+    target = slug;
+    document.getElementById('wordTitle').textContent = title;
+    word.value = ''; wordMsg.textContent = '';
+    if (box.showModal) box.showModal(); else box.setAttribute('open', '');
+    word.focus();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-open]');
+    if (b) askWord(b.getAttribute('data-open'), b.textContent);
+  });
+  document.getElementById('wordCancel').addEventListener('click', function () { box.close(); });
+  wordForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var w = word.value.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!w) { wordMsg.textContent = 'Type the class word first.'; return; }
+    wordGo.disabled = true; wordMsg.textContent = '';
+    fetch('/open/' + encodeURIComponent(w) + '/' + target, { cache: 'no-store' })
+      .then(function (res) {
+        wordGo.disabled = false;
+        if (res.redirected && res.ok) { window.location.href = res.url; }
+        else { wordMsg.textContent = 'Not the class word. Try again.'; word.select(); }
+      })
+      .catch(function () { wordGo.disabled = false; wordMsg.textContent = 'Could not check right now. Try again.'; });
+  });
+
+  // Finished LP3 lessons stay locked until LP3 is over (after Jan 8, 2027, Pacific time).
+  // After that they open like the other past projects, with the class word.
+  // Current and upcoming lessons are left out on purpose: no names until they are done.
   var LP3_OVER = new Date('2027-01-09T08:00:00Z');
   var LP3 = [
-    ['Real Deal or Fake Deal?', '/black-friday/'],
-    ['How Big Is That TV?', '/cyber-week/'],
-    ['Cocoa Wars', '/cocoa-wars/'],
-    ['Flake or Fake', '/flake-or-fake/']
+    ['Real Deal or Fake Deal?', 'black-friday'],
+    ['How Big Is That TV?', 'cyber-week'],
+    ['Cocoa Wars', 'cocoa-wars']
   ];
   var open = new Date() >= LP3_OVER;
   var ul = document.getElementById('lp3');
   LP3.forEach(function (l) {
     var li = document.createElement('li');
-    var el = document.createElement(open ? 'a' : 'span');
+    var el = document.createElement(open ? 'button' : 'span');
     el.className = open ? 'bubble' : 'bubble locked';
     el.textContent = l[0];
-    if (open) { el.href = l[1]; el.style.setProperty('--dot', '#0d6efd'); }
+    if (open) { el.type = 'button'; el.setAttribute('data-open', l[1]); el.style.setProperty('--dot', '#0d6efd'); }
     li.appendChild(el); ul.appendChild(li);
   });
-  if (open) document.getElementById('lp3note').textContent = '';
+  if (open) document.getElementById('lp3note').textContent = '(class word needed)';
 })();
 </script>
 </body>
