@@ -55,6 +55,7 @@
   }
   h1 span { color: var(--orange); }
   .who { margin: 6px 0 0; color: var(--muted); font-size: 1.05rem; }
+  .tagline { margin: 4px 0 0; font-weight: 700; font-size: 1.05rem; }
   form { margin-top: 18px; }
   label { display: block; font-weight: 700; font-size: 1.15rem; margin-bottom: 8px; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -98,10 +99,8 @@
     25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-5px); }
   }
   #past { grid-column: 1 / -1; margin-top: 16px; border-top: 3px dashed #d9dced; padding-top: 16px; }
-  #past h2 {
-    margin: 0 0 4px; font-size: .85rem; letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted);
-  }
-  #past h2 + p { margin: 0 0 12px; color: var(--muted); font-size: .95rem; }
+  #past h2 { margin: 0; font-size: 1.6rem; letter-spacing: -.5px; }
+  #past h2 + p { margin: 0 0 12px; color: var(--muted); font-size: .95rem; letter-spacing: 1.5px; }
   #past h3 { margin: 16px 0 8px; font-size: 1rem; }
   .bubbles { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
   .bubble {
@@ -152,6 +151,7 @@
       <div>
         <h1>Pixie <span>Math</span></h1>
         <p class="who">Ms. Strigina's class</p>
+        <p class="tagline">Real math. Short lessons. Credit earned.</p>
       </div>
     </div>
 
@@ -167,12 +167,12 @@
   </div>
 
   <section id="past">
-    <h2>Pixie Math project archive</h2>
-    <p>Lessons and labs from Ms. Strigina's class.</p>
+    <h2>The Vault</h2>
+    <p>pixie math labs</p>
 
-    <h3>Coming this learning period</h3>
+    <h3>Up Next <small class="note">what's dropping in lp3</small></h3>
     <ul class="bubbles">
-      <li><a class="bubble" style="--dot:#0d6efd" href="/coming-up/">What you will learn in LP3</a></li>
+      <li><a class="bubble" style="--dot:#0d6efd" href="/coming-up/">See what's coming</a></li>
     </ul>
 
     <h3>Past projects <small class="note">(class word needed)</small></h3>
