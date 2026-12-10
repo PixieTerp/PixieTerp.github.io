@@ -97,14 +97,25 @@
   @keyframes shake {
     25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-5px); }
   }
-  #past { grid-column: 1 / -1; margin-top: 14px; border-top: 3px dashed #d9dced; padding-top: 16px; }
-  #past h2 { margin: 0 0 10px; font-size: 1.2rem; }
-  #past ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-  #past a {
-    display: inline-block; padding: 10px 16px; border: 3px solid var(--ink); border-radius: 12px;
-    color: var(--ink); text-decoration: none; font-weight: 700; background: #fff;
+  #past { grid-column: 1 / -1; margin-top: 16px; border-top: 3px dashed #d9dced; padding-top: 16px; }
+  #past h2 {
+    margin: 0 0 4px; font-size: .85rem; letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted);
   }
-  #past a:hover { background: var(--paper); border-color: var(--blue); }
+  #past h2 + p { margin: 0 0 12px; color: var(--muted); font-size: .95rem; }
+  #past h3 { margin: 16px 0 8px; font-size: 1rem; }
+  .bubbles { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .bubble {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 16px 9px 12px; border: 2px solid var(--ink); border-radius: 999px;
+    color: var(--ink); text-decoration: none; font-weight: 700; font-size: .98rem; background: #fff;
+    box-shadow: 3px 3px 0 var(--ink); transition: transform .08s, box-shadow .08s, background .15s;
+  }
+  .bubble::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--dot, var(--amber)); border: 2px solid var(--ink); flex: none; }
+  a.bubble:hover { background: var(--paper); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+  a.bubble:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  .bubble.locked { color: #8a90a8; border-color: #c3c7d9; box-shadow: none; background: #f6f6fa; cursor: default; }
+  .bubble.locked::before { background: #dfe1ec; border-color: #c3c7d9; }
+  .bubble small { font-weight: 400; font-size: .8rem; }
   @media (max-width: 620px) {
     main { grid-template-columns: 1fr; padding: 22px 18px; text-align: center; }
     .avatar { grid-row: auto; max-width: 190px; margin: 0 auto; }
@@ -113,7 +124,7 @@
     .row { justify-content: center; }
     input { flex-basis: 100%; text-align: center; }
     button { width: 100%; }
-    #past ul { justify-content: center; }
+    .bubbles { justify-content: center; }
   }
 </style>
 </head>
@@ -141,9 +152,19 @@
     </form>
   </div>
 
-  <section id="past" hidden>
-    <h2>Lessons from this learning period</h2>
-    <ul id="pastList"></ul>
+  <section id="past">
+    <h2>Pixie Math project archive</h2>
+    <p>Lessons and labs from Ms. Strigina's class.</p>
+
+    <h3>Past projects</h3>
+    <ul class="bubbles">
+      <li><a class="bubble" style="--dot:#e05a10" href="/pumpkin-domain/">Pumpkin Domain</a></li>
+      <li><a class="bubble" style="--dot:#0d6efd" href="/dj-math-lab/">DJ Math Lab</a></li>
+      <li><a class="bubble" style="--dot:#ffae3d" href="/drone-trig-lab/">Drone Trig Lab</a></li>
+    </ul>
+
+    <h3>Learning Period 3 <small id="lp3note" style="font-weight:400;color:#5d6685">(opens after January 8)</small></h3>
+    <ul class="bubbles" id="lp3"></ul>
   </section>
 </main>
 
@@ -182,24 +203,26 @@
       });
   });
 
-  // Past lessons appear on their own once LP3 is over (after Jan 8, 2027, Pacific time).
+  // LP3 lessons show as locked bubbles until LP3 is over (after Jan 8, 2027, Pacific time),
+  // then they turn into working buttons on their own.
   var LP3_OVER = new Date('2027-01-09T08:00:00Z');
-  var LESSONS = [
-    ['Cyber Week', '/cyber-week/'],
+  var LP3 = [
+    ['Real Deal or Fake Deal?', '/black-friday/'],
+    ['How Big Is That TV?', '/cyber-week/'],
     ['Cocoa Wars', '/cocoa-wars/'],
-    ['Flake or Fake', '/flake-or-fake/'],
-    ['Cold Hard Data', '/cold-hard-data/']
+    ['Flake or Fake', '/flake-or-fake/']
   ];
-  if (new Date() >= LP3_OVER) {
-    var ul = document.getElementById('pastList');
-    LESSONS.forEach(function (l) {
-      var li = document.createElement('li');
-      var a = document.createElement('a');
-      a.textContent = l[0]; a.href = l[1];
-      li.appendChild(a); ul.appendChild(li);
-    });
-    document.getElementById('past').hidden = false;
-  }
+  var open = new Date() >= LP3_OVER;
+  var ul = document.getElementById('lp3');
+  LP3.forEach(function (l) {
+    var li = document.createElement('li');
+    var el = document.createElement(open ? 'a' : 'span');
+    el.className = open ? 'bubble' : 'bubble locked';
+    el.textContent = l[0];
+    if (open) { el.href = l[1]; el.style.setProperty('--dot', '#0d6efd'); }
+    li.appendChild(el); ul.appendChild(li);
+  });
+  if (open) document.getElementById('lp3note').textContent = '';
 })();
 </script>
 </body>
