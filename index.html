@@ -1,1 +1,206 @@
-<!DOCTYPE html><meta charset=utf-8><meta name=viewport content=width=device-width><title>Pixie Math</title><body style=font-family:sans-serif;text-align:center;padding-top:20vh><h1>Pixie Math</h1><p>Ms. Strigina's lessons are moving in. Check back soon.</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixie Math</title>
+<link rel="icon" href="logo.png">
+<style>
+  :root {
+    --orange: #e05a10;
+    --amber: #ffae3d;
+    --blue: #0d6efd;
+    --ink: #1c2340;
+    --muted: #5d6685;
+    --paper: #fff8ee;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Trebuchet MS", "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 18%, rgba(255,174,61,.35) 0 90px, transparent 91px),
+      radial-gradient(circle at 88% 82%, rgba(13,110,253,.16) 0 130px, transparent 131px),
+      radial-gradient(circle at 85% 12%, rgba(224,90,16,.18) 0 60px, transparent 61px),
+      var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  main {
+    width: 100%;
+    max-width: 760px;
+    background: #fff;
+    border: 3px solid var(--ink);
+    border-radius: 24px;
+    box-shadow: 8px 8px 0 var(--ink);
+    padding: 28px 28px 24px;
+    display: grid;
+    grid-template-columns: 210px 1fr;
+    gap: 8px 28px;
+    align-items: center;
+  }
+  main > div { min-width: 0; }
+  .avatar { width: 100%; height: auto; display: block; grid-row: 1 / span 2; align-self: end; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand img { width: 58px; height: auto; }
+  h1 {
+    margin: 0;
+    font-size: 2.9rem;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+  h1 span { color: var(--orange); }
+  .who { margin: 6px 0 0; color: var(--muted); font-size: 1.05rem; }
+  form { margin-top: 18px; }
+  label { display: block; font-weight: 700; font-size: 1.15rem; margin-bottom: 8px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  input {
+    flex: 1 1 180px;
+    min-width: 0;
+    font: inherit;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 12px 14px;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  input::placeholder { letter-spacing: 1px; font-weight: 400; color: #a9aec2; text-transform: none; }
+  input:focus { outline: 4px solid rgba(13,110,253,.35); border-color: var(--blue); }
+  button {
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 700;
+    padding: 12px 22px;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    background: var(--amber);
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform .08s, box-shadow .08s;
+  }
+  button:hover { background: #ffbf63; }
+  button:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+  button:disabled { opacity: .6; cursor: wait; }
+  #msg { min-height: 1.6em; margin: 12px 0 0; font-weight: 700; font-size: 1.05rem; }
+  #msg.bad { color: #c22a1c; }
+  #msg.good { color: #14804a; }
+  .shake { animation: shake .35s; }
+  @keyframes shake {
+    25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-5px); }
+  }
+  #past { grid-column: 1 / -1; margin-top: 14px; border-top: 3px dashed #d9dced; padding-top: 16px; }
+  #past h2 { margin: 0 0 10px; font-size: 1.2rem; }
+  #past ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  #past a {
+    display: inline-block; padding: 10px 16px; border: 3px solid var(--ink); border-radius: 12px;
+    color: var(--ink); text-decoration: none; font-weight: 700; background: #fff;
+  }
+  #past a:hover { background: var(--paper); border-color: var(--blue); }
+  @media (max-width: 620px) {
+    main { grid-template-columns: 1fr; padding: 22px 18px; text-align: center; }
+    .avatar { grid-row: auto; max-width: 190px; margin: 0 auto; }
+    .brand { justify-content: center; }
+    h1 { font-size: 2.3rem; }
+    .row { justify-content: center; }
+    input { flex-basis: 100%; text-align: center; }
+    button { width: 100%; }
+    #past ul { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <img class="avatar" src="avatar.webp" alt="Ms. Strigina cartoon with her robot cat" width="408" height="612">
+
+  <div>
+    <div class="brand">
+      <img src="logo.png" alt="ThrivePoint logo" width="308" height="340">
+      <div>
+        <h1>Pixie <span>Math</span></h1>
+        <p class="who">Ms. Strigina's class</p>
+      </div>
+    </div>
+
+    <form id="gate" autocomplete="off">
+      <label for="code">Type today's code</label>
+      <div class="row">
+        <input id="code" name="code" type="text" inputmode="text" maxlength="30"
+               placeholder="code from class" autocapitalize="characters" spellcheck="false" required>
+        <button id="go" type="submit">Let's go</button>
+      </div>
+      <p id="msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <section id="past" hidden>
+    <h2>Lessons from this learning period</h2>
+    <ul id="pastList"></ul>
+  </section>
+</main>
+
+<script>
+(function () {
+  var form = document.getElementById('gate');
+  var input = document.getElementById('code');
+  var btn = document.getElementById('go');
+  var msg = document.getElementById('msg');
+
+  function say(text, kind) { msg.textContent = text; msg.className = kind || ''; }
+
+  // The code is NOT stored in this page. It is checked by a rule in Cloudflare:
+  // a correct code at /go/<code> sends the student on to the lesson.
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var code = input.value.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!code) { say('Type the code first.', 'bad'); return; }
+    btn.disabled = true;
+    say('Checking...', '');
+    fetch('/go/' + encodeURIComponent(code), { cache: 'no-store' })
+      .then(function (res) {
+        if (res.redirected && res.ok) {
+          say('Yes! Opening your lesson...', 'good');
+          window.location.href = res.url;
+        } else {
+          btn.disabled = false;
+          say('Not the code. Check the spelling and try again.', 'bad');
+          input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake');
+          input.select();
+        }
+      })
+      .catch(function () {
+        btn.disabled = false;
+        say('Could not check right now. Try again in a moment.', 'bad');
+      });
+  });
+
+  // Past lessons appear on their own once LP3 is over (after Jan 8, 2027, Pacific time).
+  var LP3_OVER = new Date('2027-01-09T08:00:00Z');
+  var LESSONS = [
+    ['Cyber Week', '/cyber-week/'],
+    ['Cocoa Wars', '/cocoa-wars/'],
+    ['Flake or Fake', '/flake-or-fake/'],
+    ['Cold Hard Data', '/cold-hard-data/']
+  ];
+  if (new Date() >= LP3_OVER) {
+    var ul = document.getElementById('pastList');
+    LESSONS.forEach(function (l) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.textContent = l[0]; a.href = l[1];
+      li.appendChild(a); ul.appendChild(li);
+    });
+    document.getElementById('past').hidden = false;
+  }
+})();
+</script>
+</body>
+</html>
