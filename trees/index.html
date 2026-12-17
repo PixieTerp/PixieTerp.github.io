@@ -19,6 +19,8 @@
   .kicker { margin: 2px 0 0; font-size: .95rem; letter-spacing: 1.5px; color: var(--muted); }
   h1 { margin: 0; font-size: 2.4rem; line-height: 1.05; }
   h1 span { color: var(--orange); }
+  .tag { display:inline-block; margin:14px 0 0; padding:6px 14px; border:3px solid var(--ink); border-radius:999px; background:#fff; font-weight:700; box-shadow:3px 3px 0 var(--ink); }
+  .tag b { color: var(--orange); }
   .lead { font-size: 1.1rem; color: var(--muted); margin: 10px 0 22px; }
   .lot { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; margin-bottom: 26px; }
   .lot figure { margin: 0; background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 5px 5px 0 var(--ink); padding: 8px; text-align: center; }
@@ -41,6 +43,7 @@
       <p class="kicker">your work, for your own eyes to see</p>
     </div>
   </header>
+  <p class="tag">From the <b>(0, Ho-Ho)</b> activity: Lit up the grid</p>
   <p class="lead">Every tree here was decorated on the coordinate plane by someone in class, one point at a time. Find yours.</p>
   <p class="status" id="status">Loading the tree lot...</p>
   <div class="lot" id="lot"></div>
